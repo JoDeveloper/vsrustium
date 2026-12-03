@@ -5,7 +5,7 @@
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative } from 'node:path';
-import { inertPackages, shippedBuiltins, shippedPackageDirs } from './shipped-files.ts';
+import { inertPackages, shippedBuiltins, shippedPackageDirs, skippedAppPath } from './shipped-files.ts';
 import { vscodeSrc } from './vscode-src.ts';
 
 const root = join(import.meta.dir, '../..');
@@ -81,10 +81,9 @@ export async function copyAppFiles(app: string, extensionsDir: string, platform:
 		return copied;
 	};
 
-	const skipped = /(^|\/)(src|test|tests|node_modules|\.vscode)(\/|$)|\.(ts|map)$/;
 	for (const extension of shippedBuiltins(extensionsDir)) {
 		const target = join(app, 'extensions', basename(extension));
-		cpSync(extension, target, { recursive: true, filter: source => !skipped.test(relative(extension, source)) });
+		cpSync(extension, target, { recursive: true, filter: source => !skippedAppPath.test(relative(extension, source)) });
 		// Upstream bundles every built-in and ships no node_modules; the port runs the unbundled `out`, so it ships the
 		// dependencies that code loads (mermaid-markdown-features' are inputs of its prebuilt webviews, 300 MB).
 		const code = [...new Bun.Glob('**/*.{js,cjs,mjs}').scanSync(target)].map(file => readFileSync(join(target, file), 'utf8')).join('\n');

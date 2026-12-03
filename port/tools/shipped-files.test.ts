@@ -11,14 +11,14 @@ function builtin() {
 	mkdirSync(join(extension, 'server'), { recursive: true });
 	writeFileSync(join(extension, 'package.json'), JSON.stringify({ dependencies: { 'top-dep': '1.0.0' } }));
 	writeFileSync(join(extension, 'server/package.json'), JSON.stringify({ dependencies: { 'server-dep': '1.0.0' } }));
-	for (const skipped of ['src', 'test', 'tests', 'node_modules', '.vscode']) {
+	for (const skipped of ['src', 'test', 'tests', 'test-workspace', 'node_modules', '.vscode']) {
 		mkdirSync(join(extension, skipped, 'nested'), { recursive: true });
 		writeFileSync(join(extension, skipped, 'nested/package.json'), '{}');
 	}
 	return { root, extension };
 }
 
-test('package dirs are the extension and its nested packages, not sources or tests', () => {
+test('package dirs are the extension and its nested packages, not sources, tests or fixtures', () => {
 	const { root, extension } = builtin();
 	expect(shippedPackageDirs(extension).map(dir => relative(extension, dir))).toEqual(['', 'server']);
 	rmSync(root, { recursive: true });
